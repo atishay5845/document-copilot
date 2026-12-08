@@ -23,25 +23,37 @@ uv run alembic init alembic
 
 Configure `alembic/env.py` to import the app's SQLAlchemy metadata and read the direct database URL from `app.config.settings`. Use the direct/session Supabase database connection, not the transaction pooler URL, for migrations.
 
-Create a migration after changing SQLAlchemy models:
+The initial schema migration is in `backend/alembic/versions/`. For later model
+changes, create a candidate migration:
 
 ```bash
 uv run alembic revision --autogenerate -m "add document tables"
 ```
 
-Always review the generated migration. Add explicit operations for Supabase/Postgres features that autogenerate cannot reliably infer:
+Always review generated migrations. The initial migration explicitly creates
+the pgvector extension, retrieval indexes, generated full-text column, and
+row-level security policies. Validate the SQL without connecting to or changing
+the database:
+
+```bash
+uv run alembic upgrade head --sql
+```
+
+Only apply after confirming the direct/session database URL is configured and
+reviewing the migration against the target database:
+
+```bash
+uv run alembic upgrade head
+```
+
+Never use the transaction pooler URL. Add explicit operations for
+Supabase/Postgres features that autogenerate cannot reliably infer:
 
 - `create extension if not exists vector`
 - `vector(1536)` columns
 - generated `tsvector` columns
 - HNSW and GIN indexes
 - RLS enablement and policies
-
-Apply migrations:
-
-```bash
-uv run alembic upgrade head
-```
 
 ## Run
 
