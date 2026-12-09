@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -31,7 +32,10 @@ def _unauthorized(detail: str = "Not authenticated") -> HTTPException:
 
 
 async def get_access_token(
-    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(_bearer),
+    ],
 ) -> str:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise _unauthorized()
@@ -44,7 +48,7 @@ async def get_access_token(
 
 
 async def get_current_user(
-    access_token: str = Depends(get_access_token),
+    access_token: Annotated[str, Depends(get_access_token)],
 ) -> CurrentUser:
     client = await acreate_client(
         settings.supabase_url,
@@ -63,7 +67,9 @@ async def get_current_user(
     if response is None or response.user is None or not response.user.email:
         raise _unauthorized("Invalid or expired token")
 
-    return CurrentUser(
-        id=uuid.UUID(str(response.user.id)),
-        email=response.user.email,
-    )
+    try:
+        user_id = uuid.UUID(str(response.user.id))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise _unauthorized("Invalid or expired token") from exc
+
+    return CurrentUser(id=user_id, email=response.user.email)
