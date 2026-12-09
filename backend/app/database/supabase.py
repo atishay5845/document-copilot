@@ -26,7 +26,7 @@ def _server_client_options(
 def _normalize_access_token(access_token: str) -> str:
     prefix = "Bearer "
     if access_token.startswith(prefix):
-        return access_token.removeprefix(prefix)
+        return access_token.removeprefix(prefix)  
     return access_token
 
 
