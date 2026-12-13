@@ -8,7 +8,14 @@ export function ProtectedRoute({ children }: PropsWithChildren) {
   const location = useLocation()
 
   if (loading) {
-    return <main className="auth-page">Loading...</main>
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#FFFFFF] px-4">
+        <div className="flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-[#111827]">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#E5E7EB] border-t-[#2563EB]" />
+          <span>Verifying session…</span>
+        </div>
+      </main>
+    )
   }
 
   if (!session) {

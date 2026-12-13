@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { AuthSplitLayout } from '../components/auth/AuthSplitLayout'
+import { ChatIcon } from '../components/chat/ChatIcon'
 import { supabase } from '../lib/supabase'
 
 export function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -39,47 +42,102 @@ export function Login() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="login-title">
-        <p className="eyebrow">Document Copilot</p>
-        <h1 id="login-title">Welcome back</h1>
-        <p className="auth-description">
-          Sign in with your email and password to continue.
-        </p>
+    <AuthSplitLayout>
+      <section aria-labelledby="login-title">
+        <div className="mb-7">
+          <p className="text-xs font-semibold tracking-wider text-[#2563EB] uppercase">
+            Document Copilot
+          </p>
+          <h1
+            id="login-title"
+            className="mt-2 text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl"
+          >
+            Welcome Back
+          </h1>
+          <p className="mt-2 text-sm text-[#64748B]">
+            Sign in with your email and password to continue.
+          </p>
+        </div>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="login-email">Work email</label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            autoFocus
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label
+              htmlFor="login-email"
+              className="mb-1.5 block text-sm font-medium text-[#111827]"
+            >
+              Work email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              autoFocus
+              required
+              placeholder="name@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="block h-11 w-full rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:ring-3 focus:ring-[#2563EB]/15 focus:outline-none"
+            />
+          </div>
 
-          <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          <div>
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 block text-sm font-medium text-[#111827]"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="block h-11 w-full rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] pr-11 pl-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:ring-3 focus:ring-[#2563EB]/15 focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#64748B] transition-colors hover:text-[#111827]"
+              >
+                <ChatIcon name={showPassword ? 'eye-off' : 'eye'} size={17} />
+              </button>
+            </div>
+          </div>
 
-          {error && <p className="auth-error" role="alert">{error}</p>}
+          {error && (
+            <div
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700"
+              role="alert"
+            >
+              <ChatIcon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4ED8] disabled:cursor-wait disabled:opacity-65"
+          >
+            {isSubmitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <p className="auth-switch">
-          Need an account? <Link to="/signup">Create one</Link>
+        <p className="mt-6 text-center text-sm text-[#64748B]">
+          Need an account?{' '}
+          <Link
+            to="/signup"
+            className="font-semibold text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
+          >
+            Create one
+          </Link>
         </p>
       </section>
-    </main>
+    </AuthSplitLayout>
   )
 }
