@@ -1,10 +1,14 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from './auth/ProtectedRoute'
-import { DashboardPage } from './pages/DashboardPage'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { SignUp } from './pages/SignUp'
+
+const ChatPage = lazy(() =>
+  import('./pages/ChatPage').then(({ ChatPage: page }) => ({ default: page })),
+)
 
 export default function App() {
   return (
@@ -13,10 +17,12 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
       <Route
-        path="/chats"
+        path="/chats/:threadId?"
         element={
           <ProtectedRoute>
-            <DashboardPage />
+            <Suspense fallback={<main className="auth-page">Opening workspace…</main>}>
+              <ChatPage />
+            </Suspense>
           </ProtectedRoute>
         }
       />

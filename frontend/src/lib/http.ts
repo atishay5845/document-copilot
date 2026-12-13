@@ -26,6 +26,21 @@ export class ApiError extends Error {
   }
 }
 
+export async function authenticatedFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+): Promise<Response> {
+  const { data } = await supabase.auth.getSession()
+  const headers = new Headers(init.headers)
+  const accessToken = data.session?.access_token
+
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`)
+  }
+
+  return fetch(input, { ...init, headers })
+}
+
 async function readResponseBody(response: Response): Promise<unknown> {
   const contentType = response.headers.get('content-type') ?? ''
 
@@ -62,13 +77,7 @@ export async function http<T>(
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
-    const { data } = await supabase.auth.getSession()
-    const accessToken = data.session?.access_token
     const requestHeaders = new Headers(headers)
-
-    if (accessToken) {
-      requestHeaders.set('Authorization', `Bearer ${accessToken}`)
-    }
 
     if (
       requestOptions.body &&
@@ -78,7 +87,7 @@ export async function http<T>(
       requestHeaders.set('Content-Type', 'application/json')
     }
 
-    const response = await fetch(path, {
+    const response = await authenticatedFetch(path, {
       ...requestOptions,
       headers: requestHeaders,
       signal: controller.signal,
